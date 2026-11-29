@@ -23,7 +23,7 @@
     </div>
     <div class="col-md-3">
         <div class="stat-card income">
-            <div class="stat-label">Total Nilai</div>
+                    <div class="stat-label">Nilai Katalog</div>
             <div class="stat-value" style="font-size: 1.4rem;">Rp {{ number_format($stats['income'], 0, ',', '.') }}</div>
             <div class="stat-trend"><i class="bi bi-cash-coin"></i> Semua produk</div>
         </div>
@@ -115,7 +115,7 @@
         </div>
         @endforeach
     </div>
-    <div class="d-flex justify-content-center mt-4">{{ $products->links() }}</div>
+    <div class="d-flex justify-content-center mt-4">{{ $products->links('pagination::bootstrap-5') }}</div>
 @else
     <div class="card">
         <div class="card-body">

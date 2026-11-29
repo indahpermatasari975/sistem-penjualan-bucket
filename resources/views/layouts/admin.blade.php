@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -31,7 +31,7 @@
 
         * {
             box-sizing: border-box;
-            font-family: 'DM Sans', sans-serif;
+            font-family: 'Poppins', sans-serif;
         }
 
         body {
@@ -488,8 +488,11 @@
 
         .bucket-img {
             width: 100%;
-            height: 220px;
-            object-fit: cover;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            object-position: center;
+            background: linear-gradient(145deg, #fffaf7, #fff1f4);
         }
 
         .bucket-placeholder {
@@ -750,6 +753,57 @@
             }
         }
 
+        /* Admin workspace layout */
+        body { background: #fff9f6; }
+        .top-nav {
+            position: fixed; top: 0; left: 236px; z-index: 1020;
+            width: calc(100% - 236px); min-height: 64px; padding: 10px 24px;
+            background: rgba(255,253,252,.96); color: var(--primary-dark);
+            box-shadow: 0 4px 18px rgba(44,55,47,.08); backdrop-filter: blur(12px);
+        }
+        .top-nav .brand { color: var(--primary-dark); font-size: 20px; }
+        .top-nav .brand i { color: var(--accent); }
+        .top-nav-left { display:flex; align-items:center; gap:20px; }
+        .sidebar-toggle { display:grid; place-items:center; width:38px; height:38px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--primary-dark); font-size:20px; }
+        .sidebar-toggle:hover { background:#fce9ed; }
+        .user-info { color:#293a32; }
+        .sidebar {
+            position:fixed; top:0; left:0; z-index:1030; width:236px; min-width:236px;
+            height:100vh; min-height:100vh; padding:18px 0 24px;
+            background:linear-gradient(180deg,#164936 0%,#0d3d2e 100%); transition:transform .25s ease;
+        }
+        .sidebar-brand { padding:0 18px 12px; border:0; margin-bottom:2px; }
+        .sidebar-brand i { margin-bottom:2px; font-size:2.25rem; }
+        .sidebar-brand h5 { font-size:21px; letter-spacing:0; }
+        .sidebar-brand small { color:rgba(255,255,255,.88); font-size:13px; }
+        .sidebar-bouquet { height:150px; margin:0 16px 8px; overflow:hidden; border-radius:14px; }
+        .sidebar-bouquet img { width:100%; height:100%; object-fit:contain; object-position:center; mix-blend-mode:screen; opacity:.95; }
+        .sidebar-section { padding:14px 26px 6px; }
+        .sidebar-menu li { margin:3px 12px; }
+        .sidebar-menu a { padding:10px 14px; border-radius:11px; }
+        .wrapper { min-height:100vh; margin-left:236px; padding-top:64px; }
+        .content { padding:26px 24px 36px; }
+        .btn-logout { border-color:#e4e9e5; background:#fff; color:#315d49; }
+        .btn-logout:hover { border-color:var(--accent); color:white; }
+        body.sidebar-collapsed .sidebar { transform:translateX(-100%); }
+        body.sidebar-collapsed .top-nav { left:0; width:100%; }
+        body.sidebar-collapsed .wrapper { margin-left:0; }
+        @media (max-width: 767px) {
+            .top-nav { position:sticky; left:auto; width:100%; }
+            .wrapper { margin-left:0; padding-top:0; }
+            .sidebar {
+                position:fixed; top:64px; left:0; z-index:1040; width:265px; min-width:265px;
+                height:calc(100vh - 64px); min-height:calc(100vh - 64px); transform:translateX(-100%);
+            }
+            body.mobile-sidebar-open .sidebar { transform:translateX(0); }
+            .sidebar-brand { display:block; }
+            .sidebar-menu { display:block; }
+            .sidebar-menu li { margin:3px 12px; }
+            .sidebar-menu a { padding:10px 14px; }
+            .sidebar-bouquet { height:125px; margin-right:16px; margin-left:16px; }
+            body.sidebar-collapsed .top-nav { left:auto; width:100%; }
+        }
+
     </style>
 
     @stack('styles')
@@ -763,10 +817,12 @@
 
     <nav class="top-nav">
 
-        <a href="{{ route('products.index') }}" class="brand">
-            <i class="bi bi-flower1"></i>
-            Buket House Admin
-        </a>
+        <div class="top-nav-left">
+            <button type="button" class="sidebar-toggle" id="adminSidebarToggle" aria-label="Buka atau tutup menu" aria-expanded="true">
+                <i class="bi bi-list"></i>
+            </button>
+            <a href="{{ route('products.index') }}" class="brand">Buket House Admin</a>
+        </div>
 
         <div class="user-info">
 
@@ -809,6 +865,10 @@
                 <h5>BUKET HOUSE</h5>
 
                 <small>Admin Panel</small>
+            </div>
+
+            <div class="sidebar-bouquet" aria-hidden="true">
+                <img src="{{ asset('images/hero-buket.png') }}" alt="">
             </div>
 
 
@@ -859,14 +919,17 @@
                     </a>
                 </li>
 
-                {{-- <li>
-                    <a href="#" class="text-muted">
-                        <i class="bi bi-star"></i>
+                <li>
+                    <a href="{{ route('admin.reviews.index') }}"
+                       class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+                        <i class="bi bi-star-half"></i>
                         Ulasan
-
-                        <span class="badge-count">3</span>
+                        @php $jumlahUlasan = \App\Models\Review::count(); @endphp
+                        @if($jumlahUlasan > 0)
+                            <span class="badge-count">{{ $jumlahUlasan > 99 ? '99+' : $jumlahUlasan }}</span>
+                        @endif
                     </a>
-                </li> --}}
+                </li>
 
             </ul>
 
@@ -895,6 +958,14 @@
                         <i class="bi bi-tags"></i>
                         Kelola Kategori
 
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ route('custom-options.index') }}"
+                       class="{{ request()->routeIs('custom-options.*') ? 'active' : '' }}">
+                        <i class="bi bi-sliders"></i>
+                        Opsi Rakit Buket
                     </a>
                 </li>
 
@@ -980,6 +1051,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        const adminSidebarToggle = document.getElementById('adminSidebarToggle');
+        adminSidebarToggle?.addEventListener('click', function () {
+            const mobile = window.matchMedia('(max-width: 767px)').matches;
+            const className = mobile ? 'mobile-sidebar-open' : 'sidebar-collapsed';
+            document.body.classList.toggle(className);
+            this.setAttribute('aria-expanded', document.body.classList.contains(className) ? 'true' : 'false');
+        });
+
         // Menghilangkan notifikasi setelah 4 detik
         setTimeout(function () {
 

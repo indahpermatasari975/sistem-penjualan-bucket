@@ -12,12 +12,12 @@ class PesananController extends Controller
     public function index(): View
     {
         // 1. Ambil semua pesanan user
-        $orders = Order::where('user_id', Auth::id())
+        $ordersForStatusCheck = Order::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->get();
 
         // 2. SINKRONISASI OTOMATIS KE MIDTRANS
-        foreach ($orders as $order) {
+        foreach ($ordersForStatusCheck as $order) {
             if ($order->status == 'Belum Dibayar' && $order->snap_token) {
 
                 // Konfigurasi Midtrans
@@ -44,6 +44,12 @@ class PesananController extends Controller
                 }
             }
         }
+
+        $orders = Order::with(['items.product', 'reviews'])
+            ->where('user_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(5)
+            ->withQueryString();
 
         return view('pesanan.riwayat', compact('orders'));
     }

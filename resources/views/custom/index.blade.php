@@ -111,6 +111,12 @@
                     </div>
                 @endif
 
+                @if (count($customOptions['Warna Buket']) === 0)
+                    <div class="alert alert-warning">
+                        Pilihan warna belum tersedia. Silakan hubungi admin untuk menambahkan opsi terlebih dahulu.
+                    </div>
+                @endif
+
                 <form
                     action="{{ route('custom.process') }}"
                     method="POST"
@@ -331,11 +337,19 @@
                             onchange="hitungTotal()"
                             required>
 
+                            @php
+                                $warnaBuketTerpilih = old('warna_buket', $customOptions['Warna Buket'][0]['value'] ?? '');
+                            @endphp
+
+                            @if (count($customOptions['Warna Buket']) === 0)
+                                <option value="">Pilihan warna belum tersedia</option>
+                            @endif
+
                             @foreach ($customOptions['Warna Buket'] as $option)
                                 <option
                                     value="{{ $option['value'] }}"
                                     data-price="{{ $option['price'] }}"
-                                    {{ old('warna_buket', $option['value']) == $option['value'] ? 'selected' : '' }}>
+                                    {{ $warnaBuketTerpilih == $option['value'] ? 'selected' : '' }}>
 
                                     {{ $option['name'] }}
                                     (+Rp {{ number_format($option['price'], 0, ',', '.') }})
@@ -443,7 +457,8 @@
                                 type="submit"
                                 name="action"
                                 value="keranjang"
-                                class="btn btn-outline-success btn-lg w-100 py-3 fw-bold">
+                                class="btn btn-outline-success btn-lg w-100 py-3 fw-bold"
+                                {{ count($customOptions['Warna Buket']) === 0 ? 'disabled' : '' }}>
 
                                 <i class="bi bi-cart-plus me-1"></i>
                                 Masukkan Keranjang
@@ -457,7 +472,8 @@
                                 name="action"
                                 value="checkout"
                                 class="btn btn-lg w-100 py-3 fw-bold text-white shadow-sm"
-                                style="background-color: #1e3d2f;">
+                                style="background-color: #1e3d2f;"
+                                {{ count($customOptions['Warna Buket']) === 0 ? 'disabled' : '' }}>
 
                                 <i class="bi bi-credit-card me-1"></i>
                                 Beli Sekarang

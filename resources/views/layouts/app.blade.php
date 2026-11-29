@@ -20,6 +20,11 @@
             margin: 0;
         }
 
+        a, button, input, select, textarea { transition: .2s ease; }
+        .card { border-radius: 16px; }
+        .form-control, .form-select { border-radius: 10px; }
+        .form-control:focus, .form-select:focus { border-color: #8db49d; box-shadow: 0 0 0 .2rem rgba(49, 93, 73, .12); }
+
         /* =========================
            NAVBAR BUKET HOUSE
         ========================= */
@@ -75,10 +80,20 @@
             color: #ef8987 !important;
         }
 
+        .navbar-custom .nav-link.active { color: #f49aad !important; }
+
         .navbar-custom .nav-link i {
             font-size: 14px;
             margin-right: 3px;
         }
+
+        .navbar-search { width: min(230px, 22vw); margin: 0 18px; }
+        .navbar-search .input-group { overflow: hidden; border: 1px solid rgba(255,255,255,.75); border-radius: 30px; }
+        .navbar-search .form-control { min-width: 0; border: 0; border-radius: 30px 0 0 30px; background: transparent; color: #fff; font-size: 12px; padding: 8px 13px; }
+        .navbar-search .form-control::placeholder { color: rgba(255,255,255,.76); }
+        .navbar-search .form-control:focus { box-shadow: none; }
+        .navbar-search .btn { border: 0; border-radius: 0 30px 30px 0; color: #fff; padding: 0 12px; }
+        .navbar-search .btn:hover { color: #ef8987; }
 
         /* Bagian kanan navbar */
         .navbar-actions {
@@ -222,8 +237,8 @@
         footer {
             background: #1e3d2f;
             color: white;
-            padding: 30px 0 15px;
-            margin-top: 50px;
+            padding: 28px 0 18px;
+            margin-top: 42px;
         }
 
         footer p {
@@ -265,6 +280,8 @@
                 gap: 20px;
                 flex-wrap: wrap;
             }
+
+            .navbar-search { width: 100%; max-width: 420px; margin: 10px 0 0; }
         }
 
         @media (max-width: 400px) {
@@ -317,20 +334,27 @@
                 <ul class="navbar-nav ms-auto">
 
                     <li class="nav-item">
-                        <a href="{{ route('home') }}" class="nav-link">
+                        <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
                             <i class="bi bi-house-door"></i>
                             Beranda
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a href="{{ route('home') }}#katalog" class="nav-link">
+                        <a href="{{ route('home') }}#katalog" class="nav-link {{ request()->routeIs('products.detail', 'reviews.*') ? 'active' : '' }}">
                             <i class="bi bi-bag"></i>
                             Produk
                         </a>
                     </li>
 
                 </ul>
+
+                <form action="{{ route('home') }}" method="GET" class="navbar-search">
+                    <div class="input-group">
+                        <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari buket..." aria-label="Cari buket">
+                        <button type="submit" class="btn" aria-label="Cari"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
 
                 <!-- MENU KANAN -->
                 <div class="navbar-actions">
@@ -342,11 +366,11 @@
                             $jumlahKeranjang = \App\Models\Cart::where('user_id', auth()->id())
                                 ->sum('quantity');
 
-                            // Menghitung pesanan yang belum selesai
+                            // Jumlah pesanan yang belum selesai dikerjakan.
                             $jumlahPesanan = \App\Models\Order::where('user_id', auth()->id())
                                 ->where(function ($query) {
-                                    $query->whereNull('status')
-                                          ->orWhere('status', '!=', 'Selesai');
+                                    $query->whereNull('order_status')
+                                          ->orWhereNotIn('order_status', ['Selesai', 'Dibatalkan']);
                                 })
                                 ->count();
                         @endphp
@@ -408,6 +432,10 @@
                                     </small>
 
                                 </div>
+
+                                <a href="{{ route('profile.index') }}" class="dropdown-item">
+                                    <i class="bi bi-person me-2"></i> Akun Saya
+                                </a>
 
                                 <form action="{{ route('logout') }}" method="POST">
 
@@ -476,11 +504,7 @@
                 <div class="col-md-6 text-md-end">
 
                     <p>
-                        Buket Bunga | Buket Uang | Buket Snack | Buket Boneka
-                    </p>
-
-                    <p>
-                        &copy; {{ date('Y') }} Buket House. All Rights Reserved.
+                        &copy; {{ date('Y') }} Buket House. Hak cipta dilindungi.
                     </p>
 
                 </div>

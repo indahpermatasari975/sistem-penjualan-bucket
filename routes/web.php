@@ -16,6 +16,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\ReviewController;
 
 use App\Models\Product;
 use App\Models\Category;
@@ -27,77 +28,24 @@ use App\Models\Category;
 
 Route::get('/', function (Request $request) {
 
-    // Mengambil semua kategori
-    $allCategories = Category::orderBy('id')->get();
+    // Tampilkan semua kategori yang memang tersimpan di database.
+    $categories = Category::orderBy('name')->get();
 
-    // Empat kategori utama Buket House
-    $categorySettings = [
-        [
-            'key' => 'bunga',
-            'label' => 'Buket Bunga',
-            'icon' => 'bi-flower1',
-            'keyword' => 'bunga',
-        ],
-        [
-            'key' => 'uang',
-            'label' => 'Buket Uang',
-            'icon' => 'bi-cash-stack',
-            'keyword' => 'uang',
-        ],
-        [
-            'key' => 'snack',
-            'label' => 'Buket Snack',
-            'icon' => 'bi-gift',
-            'keyword' => 'snack',
-        ],
-        [
-            'key' => 'boneka',
-            'label' => 'Buket Boneka',
-            'icon' => 'bi-emoji-smile',
-            'keyword' => 'boneka',
-        ],
-    ];
-
-    // Menyiapkan empat kategori utama
-    $featuredCategories = collect();
-
-    foreach ($categorySettings as $setting) {
-
-        $category = $allCategories->first(function ($item) use ($setting) {
-
-            return Str::contains(
-                Str::lower($item->name),
-                $setting['keyword']
-            );
-
-        });
-
-        if ($category) {
-
-            $category->display_name = $setting['label'];
-            $category->icon = $setting['icon'];
-            $category->category_key = $setting['key'];
-
-            // Mengambil foto produk dari kategori tersebut
-            $category->featured_image = Product::where(
-                'category_id',
-                $category->id
-            )
-                ->whereNotNull('image')
-                ->latest()
-                ->value('image');
-
-            $featuredCategories->push($category);
-        }
+    foreach ($categories as $category) {
+        $namaKategori = Str::lower($category->name);
+        $category->icon = Str::contains($namaKategori, 'uang')
+            ? 'bi-cash-stack'
+            : (Str::contains($namaKategori, 'snack')
+                ? 'bi-gift'
+                : (Str::contains($namaKategori, 'boneka') ? 'bi-emoji-smile' : 'bi-flower1'));
+        $category->featured_image = Product::where('category_id', $category->id)
+            ->whereNotNull('image')
+            ->latest()
+            ->value('image');
     }
 
-    // ID kategori yang boleh ditampilkan di beranda
-    $categoryIds = $featuredCategories->pluck('id');
-
-    // Mengambil produk dari empat kategori utama
-    $query = Product::with('category')
-        ->whereIn('category_id', $categoryIds)
-        ->latest();
+    // Jangan menyaring produk berdasarkan daftar kategori tetap.
+    $query = Product::with('category')->latest();
 
     // Fitur pencarian
     if ($request->filled('search')) {
@@ -133,14 +81,7 @@ Route::get('/', function (Request $request) {
     // Pagination
     $products = $query->paginate(12)->withQueryString();
 
-    // Data untuk halaman home
-    $categories = $featuredCategories;
-
-    return view('home', compact(
-        'products',
-        'categories',
-        'featuredCategories'
-    ));
+    return view('home', compact('products', 'categories'));
 
 })->name('home');
 
@@ -212,9 +153,19 @@ Route::middleware(['auth.manual'])->group(function () {
             return redirect('/');
         }
 
-        return view('products.detail', compact('product'));
+        $reviews = $product->reviews()->with('user')->latest()->take(3)->get();
+        $averageRating = (float) $product->reviews()->avg('rating');
+        $reviewCount = $product->reviews()->count();
+        return view('products.detail', compact('product', 'reviews', 'averageRating', 'reviewCount'));
 
     })->name('products.detail');
+
+    Route::get('/produk/{product}/ulasan', [ReviewController::class, 'index'])
+        ->name('reviews.index')->whereNumber('product');
+    Route::get('/pesanan-saya/{order}/produk/{product}/ulasan', [ReviewController::class, 'create'])
+        ->name('reviews.create')->whereNumber('order')->whereNumber('product');
+    Route::post('/pesanan-saya/{order}/produk/{product}/ulasan', [ReviewController::class, 'store'])
+        ->name('reviews.store')->whereNumber('order')->whereNumber('product');
 
 
     // ======================================
@@ -282,6 +233,11 @@ Route::middleware(['auth.manual'])->group(function () {
         '/keranjang/tambah',
         [CartController::class, 'add']
     )->name('cart.add');
+
+    Route::post(
+        '/keranjang/kuantitas/{id}',
+        [CartController::class, 'updateQuantity']
+    )->name('cart.quantity');
 
     Route::delete(
         '/keranjang/hapus/{id}',
@@ -352,6 +308,11 @@ Route::middleware(['auth.manual'])->group(function () {
             [UserController::class, 'destroy']
         )->name('admin.users.destroy');
 
+        Route::get(
+            '/admin/reviews',
+            [ReviewController::class, 'adminIndex']
+        )->name('admin.reviews.index');
+
 
         // PESANAN ADMIN
 
@@ -375,28 +336,12 @@ Route::middleware(['auth.manual'])->group(function () {
             [OrderController::class, 'updateStatus']
         )->name('admin.orders.updateStatus');
 
+        // Daftar produk dan kategori memakai layout pengelolaan admin.
+        Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::get('/products/{product}', [ProductController::class, 'show'])
+            ->name('products.show')->whereNumber('product');
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+
     });
-
-
-    // ======================================
-    // KATALOG PRODUK
-    // ======================================
-
-    Route::get(
-        '/products',
-        [ProductController::class, 'index']
-    )->name('products.index');
-
-    Route::get(
-        '/products/{product}',
-        [ProductController::class, 'show']
-    )
-        ->name('products.show')
-        ->whereNumber('product');
-
-    Route::get(
-        '/categories',
-        [CategoryController::class, 'index']
-    )->name('categories.index');
 
 });

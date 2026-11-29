@@ -31,7 +31,7 @@
     }
 </style>
 
-<div class="container mt-5 mb-5">
+<div class="container checkout-page py-4 py-lg-5 mb-4">
 
     <div class="text-center mb-5">
         <h2 class="fw-bold" style="font-family: 'Playfair Display', serif; color: #1e3d2f; font-size: 2.3rem;">
@@ -110,8 +110,8 @@
                                   placeholder="Nama Jalan, No. Rumah, RT/RW, Kelurahan, Kecamatan, Kota"
                                   required>{{ old('alamat') }}</textarea>
 
-                        <div class="small mt-2 text-success" id="ongkirInfo">
-                            Gratis ongkir untuk seluruh pesanan
+                        <div class="small mt-2 text-muted" id="ongkirInfo">
+                            Pastikan alamat lengkap agar pesanan dapat dikirim dengan tepat.
                         </div>
                     </div>
 
@@ -670,5 +670,12 @@
 
     });
 </script>
+
+<style>
+    .checkout-page .card{border:1px solid #eee3e3!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(37,49,40,.06)!important}
+    .checkout-page .form-label{color:#263c32}.checkout-page .form-control,.checkout-page .form-select,.checkout-page textarea{min-height:44px;border-color:#e5dedd}
+    .checkout-page .btn-outline-success{border-color:#8db49d;color:#1e3d2f}.checkout-page .btn-outline-success:hover{background:#1e3d2f;color:#fff}
+    @media(max-width:575.98px){.checkout-page{padding-top:24px!important}.checkout-page .card{padding:1.15rem!important}.checkout-page h2{font-size:1.8rem!important}}
+</style>
 
 @endsection

@@ -55,9 +55,9 @@ Ini progress saya per minggu. Yang udah ada tanda ✅ berarti selesai:
 - [x] **Minggu 4 — 27 Okt 2026:** Fitur Rakit Buket Custom ✅
 - [x] **Minggu 5 — 3 Nov 2026:** Keranjang & Checkout ✅
 - [x] **Minggu 6 — 10 Nov 2026:** Pembayaran Digital & Cash ✅
-- [ ] **Minggu 7 — 17 Nov 2026:** Pilih Jadwal Pengiriman
-- [ ] **Minggu 8 — 24 Nov 2026:** Kelola Pesanan & Update Status
-- [ ] **Minggu 9 — 1 Des 2026:** Sistem Ulasan & Rating
+- [x] **Minggu 7 — 17 Nov 2026:** Pilih Jadwal Pengiriman ✅
+- [x] **Minggu 8 — 24 Nov 2026:** Kelola Pesanan & Update Status ✅
+- [x] **Minggu 9 — 1 Des 2026:** Sistem Ulasan & Rating ✅
 - [ ] **Minggu 10 — 8 Des 2026:** Testing & Optimasi
 - [ ] **Minggu 11 — 15 Des 2026:** Upload ke Hosting
 

@@ -183,28 +183,36 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
-        gap: 10px;
-        margin-bottom: 35px;
+        gap: 14px;
+        margin-bottom: 36px;
     }
 
-    .filter-btn {
-        display: inline-block;
-        background: white;
+    .category-card {
+        width: 150px;
+        overflow: hidden;
+        background: #fff;
         color: var(--green);
-        border: 1px solid #eadbd6;
-        padding: 10px 20px;
-        border-radius: 30px;
+        border: 1px solid #f0e2df;
+        border-radius: 16px;
         text-decoration: none;
+        text-align: center;
         font-size: 12px;
         font-weight: 500;
-        transition: .3s;
+        box-shadow: 0 5px 16px rgba(30,61,47,.05);
+        transition: transform .2s, box-shadow .2s, border-color .2s;
     }
 
-    .filter-btn:hover,
-    .filter-btn.active {
-        background: var(--green);
-        color: white;
-        border-color: var(--green);
+    .category-card:hover,.category-card.active { transform: translateY(-3px); border-color: var(--pink); box-shadow: 0 10px 20px rgba(30,61,47,.09); color: var(--green); }
+    .category-image { display:grid; place-items:center; width:100%; height:92px; overflow:hidden; background:linear-gradient(145deg,#fff0f2,#f8ece6); color:var(--pink); font-size:2rem; }
+    .category-image img { width:100%;height:100%;object-fit:cover;transition:transform .3s; }
+    .category-card:hover .category-image img { transform:scale(1.05); }
+    .category-name { display:block; padding:10px 8px; }
+    .category-card.active .category-name { color:#c34f69;font-weight:700; }
+
+    @media(max-width:575px) {
+        .filter-list { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 12px; }
+        .category-card { flex:0 0 125px; }
+        .category-image { height:78px; }
     }
 
     /* PRODUK */
@@ -455,7 +463,7 @@
                             <i class="bi bi-truck"></i>
                             <div>
                                 <h6>Pengiriman</h6>
-                                <small>Seluruh Indonesia</small>
+                                <small>Jadwalkan saat checkout</small>
                             </div>
                         </div>
                     </div>
@@ -508,13 +516,14 @@
 
 
             <!-- FILTER KATEGORI -->
-            <div class="filter-list">
+            <div class="filter-list" aria-label="Filter kategori produk">
 
                 <a
                     href="{{ route('home', request()->only('search')) }}#katalog"
-                    class="filter-btn {{ !request('category') ? 'active' : '' }}"
+                    class="category-card {{ !request('category') ? 'active' : '' }}"
                 >
-                    Semua Kategori
+                    <span class="category-image"><i class="bi bi-grid"></i></span>
+                    <span class="category-name">Semua Produk</span>
                 </a>
 
                 @foreach($categories as $category)
@@ -524,9 +533,16 @@
                             request()->only('search'),
                             ['category' => $category->id]
                         )) }}#katalog"
-                        class="filter-btn {{ request('category') == $category->id ? 'active' : '' }}"
+                        class="category-card {{ request('category') == $category->id ? 'active' : '' }}"
                     >
-                        {{ $category->display_name ?? $category->name }}
+                        <span class="category-image">
+                            @if($category->featured_image)
+                                <img src="{{ asset('storage/' . $category->featured_image) }}" alt="">
+                            @else
+                                <i class="bi {{ $category->icon }}"></i>
+                            @endif
+                        </span>
+                        <span class="category-name">{{ $category->name }}</span>
                     </a>
 
                 @endforeach
@@ -654,7 +670,7 @@
 
             <!-- PAGINATION -->
             <div class="mt-5">
-                {{ $products->links() }}
+                {{ $products->links('pagination::bootstrap-5') }}
             </div>
 
         </div>

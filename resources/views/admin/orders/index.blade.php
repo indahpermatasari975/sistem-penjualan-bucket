@@ -366,6 +366,67 @@
             padding: 14px;
         }
     }
+
+    /* Gaya halaman mengikuti panel admin Buket House pada referensi. */
+    .order-header {
+        position:relative; min-height:112px; padding:10px 205px 14px 0; margin-bottom:20px;
+        isolation:isolate; align-items:center;
+    }
+    .order-header::after {
+        position:absolute; z-index:-1; top:-25px; right:-8px; width:330px; height:150px;
+        content:""; opacity:.48;
+        background:linear-gradient(90deg,#fff9f6 0%,rgba(255,249,246,.18) 50%,rgba(255,249,246,.04) 100%),url("{{ asset('images/hero-buket.png') }}") center 38%/cover no-repeat;
+        mask-image:linear-gradient(90deg,transparent 0%,#000 38%);
+    }
+    .order-title { display:flex; align-items:center; gap:15px; margin:0; font-size:clamp(25px,2.5vw,34px); }
+    .order-icon { display:grid; place-items:center; width:60px; height:60px; flex:0 0 60px; margin:0; border-radius:17px; background:#ffebf0; color:#d94f73; font-size:27px; }
+    .order-subtitle { margin:4px 0 0 75px; font-size:14px; }
+    .order-header .btn-accent { padding:11px 17px; border-radius:12px; box-shadow:0 6px 14px #d94f7322; }
+    .order-stat { position:relative; overflow:hidden; min-height:112px; padding:17px 18px; border:1px solid #f0e7e5; border-radius:17px; box-shadow:0 4px 14px rgba(49,65,54,.05); }
+    .order-stat::after { position:absolute; right:-8px; bottom:-22px; width:100px; height:55px; content:""; opacity:.45; border-radius:55% 45% 0 0; background:linear-gradient(135deg,transparent,#d8f2d2); transform:rotate(-15deg); }
+    .order-stat.stat-waiting::after { background:linear-gradient(135deg,transparent,#ffe5ab); }
+    .order-stat.stat-process::after { background:linear-gradient(135deg,transparent,#d4e9ff); }
+    .order-stat.stat-finish::after { background:linear-gradient(135deg,transparent,#b9efbe); }
+    .order-stat .d-flex { flex-direction:row-reverse; justify-content:flex-end!important; gap:15px; }
+    .order-stat .stat-name { color:#4c5058; font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; }
+    .order-stat .stat-number { margin:1px 0; font-size:27px; line-height:1.1; }
+    .order-stat .stat-icon { width:54px; height:54px; flex:0 0 54px; border-radius:14px; font-size:24px; }
+    .order-filter { padding:16px 18px; margin-bottom:18px; border-color:#f0e7e5; border-radius:16px; box-shadow:0 4px 14px rgba(49,65,54,.04); }
+    .order-filter label { color:#273b31; font-size:12px; letter-spacing:0; text-transform:none; }
+    .order-filter label i { color:#1e624b; }
+    .order-filter .form-control, .order-filter .form-select { min-height:42px; background-color:#fff; font-size:13px; }
+    .order-filter .date-range { display:flex; align-items:center; gap:7px; }
+    .order-filter .date-range input { min-width:0; width:50%; padding:9px 8px; }
+    .order-filter .date-range span { color:#8b938e; }
+    .btn-filter { min-height:42px; border-radius:11px; }
+    .order-table-card { border-color:#f0e7e5; border-radius:17px; box-shadow:0 5px 18px rgba(49,65,54,.05); }
+    .order-table-title { padding:17px 20px; border-bottom:0; }
+    .order-table-title h5 { color:#17221c; font-size:20px; }
+    .order-table-title .badge { padding:8px 14px; background:#ffebf0!important; color:#26262d!important; font-size:12px; }
+    .order-table { min-width:1120px; }
+    .order-table thead th { padding:13px 12px; background:linear-gradient(90deg,#ffe8ed,#fff1f4); color:#20222a; font-size:11px; text-transform:none; letter-spacing:0; }
+    .order-table tbody td { padding:12px; color:#30343a; font-size:12px; }
+    .invoice-number { color:#145d3c; }
+    .customer-name { color:#252932; }
+    .customer-phone { font-size:11px; }
+    .status-badge { padding:6px 12px; min-width:86px; text-align:center; }
+    .order-table tbody tr:hover { background:#fff9f8; }
+    .order-pagination { padding:13px 18px; border-top:1px solid #f0eeee; }
+    .order-pagination nav { display:flex; justify-content:flex-end; }
+    .order-pagination nav>div:first-child { display:none; }
+    .order-pagination .pagination { gap:5px; margin:0; }
+    .order-pagination .page-link { min-width:39px; height:39px; display:grid; place-items:center; border:1px solid #eee8e8; border-radius:50%!important; color:#263b31; }
+    .order-pagination .page-item.active .page-link { border-color:#1e624b; background:#1e624b; color:white; }
+    @media(max-width:767px) {
+        .order-header { min-height:95px; padding:5px 0 12px; }
+        .order-header::after { right:-12px; width:190px; height:125px; opacity:.25; }
+        .order-title { gap:11px; font-size:24px; }
+        .order-icon { width:49px; height:49px; flex-basis:49px; border-radius:14px; font-size:22px; }
+        .order-subtitle { margin-left:60px; font-size:12px; }
+        .order-header .btn-accent { padding:9px 12px; }
+        .order-stat { min-height:100px; }
+        .order-filter .date-range input { font-size:11px; }
+    }
 </style>
 
 
@@ -489,7 +550,7 @@
         <div class="row g-3 align-items-end">
 
             {{-- Pencarian --}}
-            <div class="col-md-5">
+            <div class="col-md-4">
 
                 <label>
                     <i class="bi bi-search me-1"></i>
@@ -542,9 +603,13 @@
 
             </div>
 
-            <div class="col-md-2">
-                <label><i class="bi bi-calendar3 me-1"></i>Tanggal Pesanan</label>
-                <input type="date" name="order_date" class="form-control" value="{{ request('order_date') }}">
+            <div class="col-md-3">
+                <label><i class="bi bi-calendar3 me-1"></i>Rentang Tanggal</label>
+                <div class="date-range">
+                    <input type="date" name="date_from" class="form-control" aria-label="Dari tanggal" value="{{ request('date_from') }}">
+                    <span>–</span>
+                    <input type="date" name="date_to" class="form-control" aria-label="Sampai tanggal" value="{{ request('date_to') }}">
+                </div>
             </div>
 
             {{-- Tombol --}}
@@ -555,7 +620,7 @@
                     Filter
                 </button>
 
-                @if(request()->hasAny(['search', 'order_status', 'order_date']))
+                @if(request()->hasAny(['search', 'order_status', 'date_from', 'date_to']))
                     <a href="{{ route('admin.orders.index') }}"
                         class="btn-reset"
                         title="Reset Filter">
@@ -773,12 +838,11 @@
     {{-- PAGINATION --}}
     @if($orders->hasPages())
     <div class="order-pagination">
-        <div class="pagination-info">
         <div class="pagination-links">
             {{ $orders->links('pagination::bootstrap-5') }}
         </div>
     </div>
-@endif
+    @endif
 
 </div>
 

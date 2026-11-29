@@ -6,7 +6,7 @@
 <div class="page-header">
     <div>
         <h2 class="page-title"><i class="bi bi-people"></i> Daftar User</h2>
-        <p class="page-subtitle">Total: {{ $users->count() }} pengguna terdaftar</p>
+        <p class="page-subtitle">Total: {{ $users->total() }} pengguna terdaftar</p>
     </div>
 </div>
 
@@ -27,7 +27,7 @@
                 <tbody>
                     @forelse($users as $index => $user)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $users->firstItem() + $index }}</td>
                         <td><strong>{{ $user->name }}</strong></td>
                         <td>{{ $user->email ?? '-' }}</td>
                         <td>{{ $user->phone ?? '-' }}</td>
@@ -60,4 +60,7 @@
         </div>
     </div>
 </div>
+@if($users->hasPages())
+    <div class="mt-4">{{ $users->links('pagination::bootstrap-5') }}</div>
+@endif
 @endsection

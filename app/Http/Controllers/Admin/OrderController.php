@@ -43,8 +43,22 @@ class OrderController extends Controller
             $query->where('order_status', $request->order_status);
         }
 
-        if ($request->filled('order_date')) {
-            $request->validate(['order_date' => 'date']);
+        $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'order_date' => ['nullable', 'date'],
+        ]);
+
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        // Tetap mendukung tautan lama yang masih memakai satu tanggal.
+        if ($request->filled('order_date') && !$request->filled('date_from') && !$request->filled('date_to')) {
             $query->whereDate('created_at', $request->order_date);
         }
 

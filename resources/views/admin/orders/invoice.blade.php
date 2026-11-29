@@ -17,7 +17,7 @@
     </div>
     <div class="row mb-4">
         <div class="col-sm-6"><h5>Ditagihkan kepada</h5><strong>{{ $order->recipient_name }}</strong><div>{{ $order->phone }}</div><div>{{ $order->user?->email }}</div><div>{{ $order->address }}</div></div>
-        <div class="col-sm-6 text-sm-end"><h5>Informasi Pembayaran</h5><div>Metode: {{ $order->payment_method }}</div><div>Status: <strong>{{ $order->status }}</strong></div><div>Pengiriman: {{ $order->delivery_method ?? '-' }}</div></div>
+        <div class="col-sm-6 text-sm-end"><h5>Informasi Pesanan</h5><div>Metode pembayaran: {{ $order->payment_method }}</div><div>Status pembayaran: <strong>{{ $order->status }}</strong></div><div>Status pesanan: <strong>{{ $order->order_status ?? 'Menunggu' }}</strong></div><div>Pengiriman: {{ $order->delivery_method ?? '-' }}</div></div>
     </div>
     <div class="table-responsive"><table class="table align-middle">
         <thead><tr><th>Produk</th><th class="text-center">Jumlah</th><th class="text-end">Harga</th><th class="text-end">Subtotal</th></tr></thead>

@@ -28,8 +28,8 @@ class CartController extends Controller
         if ($request->filled('custom_uang') || $request->filled('custom_boneka')) {
             $customText = "Uang: " . ($request->custom_uang ?? 'Tanpa Uang') .
                           ", Boneka: " . ($request->custom_boneka ?? 'Tanpa Boneka') .
-                          ", Kertas: " . ($request->custom_kertas ?? 'Pink') .
-                          ", Pita: " . ($request->custom_pita ?? 'Satin Pink') .
+                          ", Kertas: " . ($request->custom_kertas ?? 'Belum dipilih') .
+                          ", Pita: " . ($request->custom_pita ?? 'Belum dipilih') .
                           ", Pesan: " . ($request->custom_pesan ?: '-') .
                           ", Request: " . ($request->custom_request ?: '-');
         }
@@ -52,6 +52,30 @@ class CartController extends Controller
         }
 
         return redirect()->route('cart.index')->with('success', 'Buket berhasil ditambahkan ke keranjang!');
+    }
+
+    // Menambah atau mengurangi jumlah produk dari keranjang.
+    public function updateQuantity(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'change' => 'required|in:-1,1',
+        ]);
+
+        $item = Cart::where('user_id', Auth::id())->with('product')->findOrFail($id);
+        $quantity = $item->quantity + (int) $validated['change'];
+
+        if ($quantity < 1) {
+            return back()->with('error', 'Jumlah minimal satu. Hapus produk jika tidak ingin melanjutkan.');
+        }
+
+        $isCustom = str_contains($item->custom_text ?? '', '[HARGA:');
+        if (!$isCustom && $item->product && $quantity > $item->product->stock) {
+            return back()->with('error', 'Jumlah melebihi stok yang tersedia.');
+        }
+
+        $item->update(['quantity' => $quantity]);
+
+        return back()->with('success', 'Jumlah produk berhasil diperbarui.');
     }
 
     // 3. Menghapus satu item dari keranjang

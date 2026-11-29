@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class CustomBuketController extends Controller
 {
@@ -26,19 +27,20 @@ class CustomBuketController extends Controller
     public function process(Request $request)
     {
         $customOptions = $this->getCustomOptions();
+        $allowedValues = fn (string $key) => array_column($customOptions[$key], 'value');
 
         // 1. Validasi input form
         $validated = $request->validate([
-            'product_id'      => 'nullable|integer',
-            'bunga_isi'       => 'nullable|string|max:100',
+            'product_id'      => 'nullable|integer|exists:products,id',
+            'bunga_isi'       => ['nullable', 'string', 'max:100', Rule::in($allowedValues('Bunga'))],
             'jumlah_tangkai'  => 'nullable|integer|min:0|max:50',
-            'uang_nominal'    => 'nullable|string|max:20',
-            'jumlah_lembar'   => 'nullable|integer|min:0|max:50',
-            'tambahan_boneka' => 'nullable|string|max:150',
-            'tambahan_snack'  => 'nullable|string|max:150',
-            'warna_buket'     => 'nullable|string|max:100',
-            'warna_kertas'    => 'nullable|string|max:100',
-            'warna_pita'      => 'nullable|string|max:100',
+            'uang_nominal'    => ['nullable', 'string', 'max:20', Rule::in($allowedValues('Uang'))],
+            'jumlah_lembar'   => ['nullable', 'integer', 'min:0', 'max:50', Rule::in($allowedValues('Banyak Lembar Uang'))],
+            'tambahan_boneka' => ['nullable', 'string', 'max:150', Rule::in($allowedValues('Boneka'))],
+            'tambahan_snack'  => ['nullable', 'string', 'max:150', Rule::in($allowedValues('Snack'))],
+            'warna_buket'     => ['required', 'string', 'max:100', Rule::in($allowedValues('Warna Buket'))],
+            'warna_kertas'    => ['nullable', 'string', 'max:100', Rule::in($allowedValues('Warna Buket'))],
+            'warna_pita'      => ['nullable', 'string', 'max:100', Rule::in($allowedValues('Pita'))],
             'pesan_ucapan'    => 'nullable|string|max:255',
             'request_khusus'  => 'nullable|string|max:1000',
             'action'          => 'required|in:keranjang,checkout',
@@ -73,7 +75,7 @@ class CustomBuketController extends Controller
         $uangNominalInput = $validated['uang_nominal'] ?? '';
 
         $nominalUang = ($uangNominalInput !== '' && $uangNominalInput !== 'Tanpa Uang')
-            ? (int) $uangNominalInput
+            ? (int) preg_replace('/\D+/', '', $uangNominalInput)
             : 0;
 
         $lembarInput = (int) ($validated['jumlah_lembar'] ?? 0);
@@ -248,107 +250,49 @@ class CustomBuketController extends Controller
     private function getCustomOptions(): array
     {
         $options = [
-            'Bunga' => [
-                ['value' => 'Mawar Merah', 'name' => 'Mawar Merah', 'price' => 12000],
-                ['value' => 'Mawar Pink', 'name' => 'Mawar Pink', 'price' => 12000],
-                ['value' => 'Mawar Putih', 'name' => 'Mawar Putih', 'price' => 12000],
-                ['value' => 'Lili (Lily)', 'name' => 'Lili (Lily)', 'price' => 20000],
-                ['value' => 'Tulip', 'name' => 'Tulip', 'price' => 12000],
-                ['value' => 'Bunga Matahari (Sunflower)', 'name' => 'Bunga Matahari (Sunflower)', 'price' => 15000],
-                ['value' => "Baby's Breath", 'name' => "Baby's Breath", 'price' => 10000],
-                ['value' => 'Daisy (Aster)', 'name' => 'Daisy (Aster)', 'price' => 8000],
-            ],
-
-            'Uang' => [
-                ['value' => '5000', 'name' => 'Rp 5.000', 'price' => 0],
-                ['value' => '10000', 'name' => 'Rp 10.000', 'price' => 0],
-                ['value' => '20000', 'name' => 'Rp 20.000', 'price' => 0],
-                ['value' => '50000', 'name' => 'Rp 50.000', 'price' => 0],
-                ['value' => '100000', 'name' => 'Rp 100.000', 'price' => 0],
-            ],
-
-            'Banyak Lembar Uang' => [],
-
-            'Boneka' => [
-                ['value' => 'Tanpa Boneka', 'name' => 'Tanpa Boneka', 'price' => 0],
-                ['value' => 'Boneka Beruang (Teddy Bear)', 'name' => 'Boneka Beruang (Teddy Bear)', 'price' => 25000],
-                ['value' => 'Boneka Karakter Sanrio', 'name' => 'Boneka Karakter Sanrio', 'price' => 35000],
-                ['value' => 'Boneka Kelinci (Bunny)', 'name' => 'Boneka Kelinci (Bunny)', 'price' => 30000],
-                ['value' => 'Boneka Kucing (Cat)', 'name' => 'Boneka Kucing (Cat)', 'price' => 30000],
-                ['value' => 'Boneka Karakter Animasi / Disney', 'name' => 'Boneka Karakter Animasi / Disney', 'price' => 35000],
-            ],
-
-            'Snack' => [
-                ['value' => 'Tanpa Snack', 'name' => 'Tanpa Snack', 'price' => 0],
-                ['value' => 'Paket Hemat', 'name' => 'Paket Hemat (Chiki ball + Oreo + Permen Kis)', 'price' => 35000],
-                ['value' => 'Paket Coklat', 'name' => 'Paket Coklat Lovers (Silverqueen + KitKat + Beng-Beng + Tango)', 'price' => 65000],
-                ['value' => 'Paket Jumbo', 'name' => 'Paket Jumbo (Chitato + Roma + Cadbury + Taro + Kopiko)', 'price' => 80000],
-                ['value' => 'Paket Snack Mix', 'name' => 'Paket Snack Mix (Chiki + Silverqueen + KitKat + Beng-Beng + Tango + Chitato + Roma + Cadbury + Taro + Kopiko)', 'price' => 125000],
-                ['value' => 'beng - beng ', 'name' => 'Beng-Beng (Coklat + Wafer + Karamel)', 'price' => 20000],
-                ['value' => 'chitato', 'name' => 'Chitato (Keripik Kentang Rasa Original)', 'price' => 25000],
-                ['value' => 'silverqueen', 'name' => 'Silverqueen (Coklat Batangan)', 'price' => 30000],
-                ['value' => 'kitkat', 'name' => 'KitKat (Coklat Wafer)', 'price' => 20000],
-                ['value' => 'tango', 'name' => 'Tango (Wafer Coklat)', 'price' => 15000],
-                ['value' => 'chocolatos', 'name' => 'Chocolatos', 'price' => 15000],
-            ],
-
-            'Warna Buket' => [
-                ['value' => 'Dusty Pink & Soft Pink', 'name' => 'Dusty Pink & Soft Pink', 'price' => 15000],
-                ['value' => 'Milky White / Putih Matte', 'name' => 'Milky White / Putih Matte', 'price' => 15000],
-                ['value' => 'Lilac / Ungu Muda', 'name' => 'Lilac / Ungu Muda', 'price' => 15000],
-                ['value' => 'Sage Green & Mint', 'name' => 'Sage Green & Mint', 'price' => 15000],
-                ['value' => 'Peach & Coral', 'name' => 'Peach & Coral', 'price' => 15000],
-                ['value' => 'Soft Yellow & Cream', 'name' => 'Soft Yellow & Cream', 'price' => 15000],
-                ['value' => 'Sky Blue & Baby Blue', 'name' => 'Sky Blue & Baby Blue', 'price' => 15000],
-                ['value' => 'Lavender & Soft Purple', 'name' => 'Lavender & Soft Purple', 'price' => 15000],
-                ['value' => 'Champagne / Beige', 'name' => 'Champagne / Beige', 'price' => 15000],
-                ['value' => 'Coral Pink & Salmon', 'name' => 'Coral Pink & Salmon', 'price' => 15000],
-                ['value' => 'Khaki & Cokelat Susu', 'name' => 'Khaki & Cokelat Susu', 'price' => 15000],
-                ['value' => 'Kraft/Cokelat Semen', 'name' => 'Kraft/Cokelat Semen', 'price' => 15000],
-                ['value' => 'Black Matte (Hitam)', 'name' => 'Black Matte (Hitam)', 'price' => 15000],
-                ['value' => 'Maroon (Merah Tua)', 'name' => 'Maroon (Merah Tua)', 'price' => 15000],
-                ['value' => 'Navy Blue (Biru Dongker)', 'name' => 'Navy Blue (Biru Dongker)', 'price' => 15000],
-            ],
-
-            'Pita' => [
-                ['value' => 'Senada dengan Buket', 'name' => 'Pita Senada dengan Buket', 'price' => 0],
-                ['value' => 'Pita Satin Putih', 'name' => 'Pita Satin Putih', 'price' => 3000],
-                ['value' => 'Pita Satin Emas', 'name' => 'Pita Satin Emas', 'price' => 3000],
-                ['value' => 'Pita Satin Pink', 'name' => 'Pita Satin Pink', 'price' => 3000],
-                ['value' => 'Pita Satin Hitam', 'name' => 'Pita Satin Hitam', 'price' => 3000],
-                ['value' => 'Pita Satin Maroon', 'name' => 'Pita Satin Maroon', 'price' => 3000],
-            ],
+            'Bunga' => [], 'Uang' => [], 'Banyak Lembar Uang' => [],
+            'Boneka' => [], 'Snack' => [], 'Warna Buket' => [], 'Pita' => [],
         ];
 
-        // Pilihan jumlah lembar uang
-        foreach ([5, 10, 15, 20, 25, 30, 35, 40, 45, 50] as $jumlah) {
-            $options['Banyak Lembar Uang'][] = [
-                'value' => (string) $jumlah,
-                'name' => $jumlah . ' lembar',
-                'price' => 0,
+        $databaseOptions = CustomOption::orderBy('name')->get();
+
+        foreach ($databaseOptions as $item) {
+            $kategori = mb_strtolower(trim($item->category));
+            $key = match ($kategori) {
+                'bunga' => 'Bunga',
+                'uang' => 'Uang',
+                'banyak lembar uang', 'lembar uang' => 'Banyak Lembar Uang',
+                'boneka' => 'Boneka',
+                'snack' => 'Snack',
+                'warna buket', 'warna kertas', 'kertas' => 'Warna Buket',
+                'pita' => 'Pita',
+                default => null,
+            };
+
+            if (!$key) {
+                continue;
+            }
+
+            $value = $item->name;
+            if (in_array($key, ['Uang', 'Banyak Lembar Uang'], true)) {
+                $angka = preg_replace('/\D+/', '', $item->name);
+                $value = $angka !== '' ? $angka : $item->name;
+            }
+
+            $options[$key][] = [
+                'value' => $value,
+                'name' => $item->name,
+                'price' => $key === 'Uang' ? 0 : (int) $item->price,
             ];
         }
 
-        // Ambil harga dari database jika tersedia
-        $databaseOptions = CustomOption::query()->get();
-
-        foreach (['Bunga', 'Boneka', 'Snack'] as $kategori) {
-            foreach ($options[$kategori] as &$option) {
-                $databaseOption = $databaseOptions->first(
-                    function (CustomOption $item) use ($kategori, $option) {
-                        return mb_strtolower(trim($item->category))
-                                === mb_strtolower($kategori)
-                            && mb_strtolower(trim($item->name))
-                                === mb_strtolower($option['name']);
-                    }
-                );
-
-                if ($databaseOption) {
-                    $option['price'] = (int) $databaseOption->price;
-                }
-            }
-
-            unset($option);
+        // Pilihan tanpa tambahan adalah kondisi form, bukan data produk.
+        foreach (['Bunga' => 'Tanpa Bunga', 'Uang' => 'Tanpa Uang', 'Boneka' => 'Tanpa Boneka', 'Snack' => 'Tanpa Snack'] as $key => $label) {
+            array_unshift($options[$key], ['value' => $label, 'name' => $label, 'price' => 0]);
+        }
+        array_unshift($options['Banyak Lembar Uang'], ['value' => '0', 'name' => 'Tanpa Lembar Uang', 'price' => 0]);
+        if (!in_array('Senada dengan Buket', array_column($options['Pita'], 'value'), true)) {
+            array_unshift($options['Pita'], ['value' => 'Senada dengan Buket', 'name' => 'Pita Senada dengan Buket', 'price' => 0]);
         }
 
         return $options;

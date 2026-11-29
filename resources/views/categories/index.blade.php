@@ -5,7 +5,7 @@
     <div class="page-header">
         <div>
             <h2 class="page-title"><i class="bi bi-tags"></i> Kelola Kategori</h2>
-            <p class="page-subtitle">Total: {{ $categories->count() }} kategori</p>
+            <p class="page-subtitle">Total: {{ $categories->total() }} kategori</p>
         </div>
         <a href="{{ route('categories.create') }}" class="btn-accent"><i class="bi bi-plus-circle"></i> Tambah Kategori</a>
     </div>
@@ -23,9 +23,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($categories as $index => $category)
+                            @forelse($categories as $index => $category)
                             <tr>
-                                <td>{{ $index + 1 }}</td>
+                                <td>{{ $categories->firstItem() + $index }}</td>
                                 <td><strong>{{ $category->name }}</strong></td>
                                 <td><span class="category-pill"><i class="bi bi-flower2"></i>
                                         {{ $category->products_count }} buket</span></td>
@@ -55,4 +55,7 @@
             </div>
         </div>
     </div>
+    @if($categories->hasPages())
+        <div class="mt-4">{{ $categories->links('pagination::bootstrap-5') }}</div>
+    @endif
 @endsection

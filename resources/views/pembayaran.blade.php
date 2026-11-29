@@ -3,7 +3,7 @@
 @section('title', 'Pembayaran Pesanan - Buket House')
 
 @section('content')
-<div class="container mt-5 mb-5">
+<div class="container payment-page py-4 py-lg-5 mb-4">
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
             <div class="card border-0 shadow-sm p-4 p-md-5 text-center" style="border-radius: 16px;">
@@ -28,8 +28,12 @@
                         <span class="badge bg-info text-dark">{{ $order->payment_method }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Status:</span>
+                        <span class="text-muted">Status pembayaran:</span>
                         <span class="badge bg-warning text-dark">{{ $order->status }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Status pesanan:</span>
+                        <span class="fw-semibold">{{ $order->order_status ?? 'Menunggu' }}</span>
                     </div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between align-items-center">
@@ -92,4 +96,9 @@
         };
     </script>
 @endif
+
+<style>
+    .payment-page .card{border:1px solid #eee3e3!important;border-radius:20px!important;box-shadow:0 10px 28px rgba(37,49,40,.08)!important}
+    .payment-page .rounded-3{background:#fff8f7!important;border:1px solid #f4e2e3}
+</style>
 @endsection

@@ -269,6 +269,11 @@
                         </td>
                     </tr>
 
+                    <tr>
+                        <td class="text-muted">Status Pesanan</td>
+                        <td class="fw-semibold">: {{ $order->order_status ?? 'Menunggu' }}</td>
+                    </tr>
+
                 </table>
 
                 <!-- TOMBOL BAYAR -->

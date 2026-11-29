@@ -8,11 +8,24 @@ use Illuminate\Http\Request;
 class CustomOptionController extends Controller
 {
     // Menampilkan daftar semua opsi custom buket
-    public function index()
+    public function index(Request $request)
     {
-        // Ambil data opsi custom, diurutkan berdasarkan kategori lalu nama
-        $customOptions = CustomOption::orderBy('category')->orderBy('name')->get();
-        return view('admin.custom_options.index', compact('customOptions'));
+        $categories = CustomOption::query()
+            ->select('category')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
+
+        $query = CustomOption::orderBy('category')->orderBy('name');
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
+        }
+
+        $customOptions = $query->get();
+
+        return view('admin.custom_options.index', compact('customOptions', 'categories'));
     }
 
     // Menampilkan halaman form tambah opsi custom baru
