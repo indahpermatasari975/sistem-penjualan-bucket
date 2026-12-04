@@ -123,20 +123,41 @@ class CustomBuketController extends Controller
             $warnaPita
         );
 
-        // 9. Hitung total harga
+        // 9. Tingkat jasa dihitung dari jenis bahan tambahan yang dipilih
+        $jumlahJenisTambahan = count(array_filter([
+            $bunga !== 'Tanpa Bunga',
+            $nominalUang > 0 && $jumlahLembar > 0,
+            $boneka !== 'Tanpa Boneka',
+            $snack !== 'Tanpa Snack',
+            $warnaPita !== 'Senada dengan Buket',
+        ]));
+
+        if ($jumlahJenisTambahan >= 4) {
+            $tingkatPerakitan = 'rumit';
+            $hargaJasaPerakitan = 25000;
+        } elseif ($jumlahJenisTambahan >= 2) {
+            $tingkatPerakitan = 'sedang';
+            $hargaJasaPerakitan = 15000;
+        } else {
+            $tingkatPerakitan = 'mudah';
+            $hargaJasaPerakitan = 10000;
+        }
+
+        // 10. Hitung total harga
         // Harga produk dasar tidak ikut ditambahkan
-        $totalHarga = $hargaBunga
+        $totalBahan = $hargaBunga
             + $hargaUang
             + $hargaBoneka
             + $hargaSnack
             + $hargaWarnaBuket
             + $hargaPita;
+        $totalHarga = $totalBahan + $hargaJasaPerakitan;
 
-        // 10. Ambil pilihan tambahan lainnya
+        // 11. Ambil pilihan tambahan lainnya
         $ucapan = $validated['pesan_ucapan'] ?? '-';
         $catatan = $validated['request_khusus'] ?? '-';
 
-        // 11. Susun rincian pilihan bunga
+        // 12. Susun rincian pilihan bunga
         $bungaText = ($bunga !== 'Tanpa Bunga')
             ? "{$bunga} ({$jumlahTangkai} tangkai)"
             : 'Tanpa Bunga';
@@ -147,7 +168,7 @@ class CustomBuketController extends Controller
                 ' (' . $jumlahLembar . ' lembar)'
             : 'Tanpa Uang';
 
-        // 12. Susun rincian custom
+        // 13. Susun rincian custom
         $rincianUser = "Bunga: {$bungaText}, "
             . "Harga Bunga: Rp " . number_format($hargaBunga, 0, ',', '.') . ", "
             . "Uang: {$tambahanUang}, "
@@ -160,13 +181,16 @@ class CustomBuketController extends Controller
             . "Harga Warna: Rp " . number_format($hargaWarnaBuket, 0, ',', '.') . ", "
             . "Pita: {$warnaPita}, "
             . "Harga Pita: Rp " . number_format($hargaPita, 0, ',', '.') . ", "
+            . "Tingkat Jasa Perakitan: " . ucfirst($tingkatPerakitan) . ", "
+            . "Jasa Perakitan: Rp " . number_format($hargaJasaPerakitan, 0, ',', '.') . ", "
+            . "Total Bahan: Rp " . number_format($totalBahan, 0, ',', '.') . ", "
             . "Ucapan: {$ucapan}, "
             . "Catatan: {$catatan}";
 
         // Penanda harga agar harga custom dapat dikenali
         $customTextWithPrice = "[HARGA:{$totalHarga}] " . $rincianUser;
 
-        // 13. Susun data buket custom
+        // 14. Susun data buket custom
         $customData = [
             'type'            => 'custom',
             'product_id'      => $product ? $product->id : null,
@@ -197,6 +221,10 @@ class CustomBuketController extends Controller
             'warna_pita'      => $warnaPita,
             'harga_pita'      => $hargaPita,
 
+            'assembly_level'  => $tingkatPerakitan,
+            'assembly_fee'    => $hargaJasaPerakitan,
+            'total_bahan'     => $totalBahan,
+
             'pesan_ucapan'    => $ucapan,
             'request_khusus'  => $catatan,
 
@@ -205,7 +233,7 @@ class CustomBuketController extends Controller
             'quantity'        => 1,
         ];
 
-        // 14. Masukkan ke keranjang
+        // 15. Masukkan ke keranjang
         if ($validated['action'] === 'keranjang') {
 
             if (!Auth::check()) {
@@ -233,7 +261,7 @@ class CustomBuketController extends Controller
                 );
         }
 
-        // 15. Checkout langsung
+        // 16. Checkout langsung
         session([
             'checkout_item' => $customData,
             'custom_buket'  => $customData,

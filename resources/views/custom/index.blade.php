@@ -93,7 +93,7 @@
                 </h4>
 
                 <p class="text-muted small mb-4">
-                    Pilih komponen yang mau ditambahkan saja.
+                    Rakit bunga sesuai keinginanmu dan ciptakan buket menarik untuk momen istimewa.
                 </p>
 
                 @if ($errors->any())
@@ -434,7 +434,15 @@
                     <div class="card border-0 mb-4 p-3 shadow-sm"
                         style="background-color: #faf6f0; border-left: 6px solid #1e3d2f !important;">
 
-                        <span class="text-muted small">Estimasi Total Harga:</span>
+                        <span class="text-muted small fw-bold mb-2">Rincian Biaya Buket</span>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Total Bahan Buket</span><strong id="tampilanTotalBahan">Rp 0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>Jasa Perakitan</span><strong id="tampilanJasaPerakitan">Rp 15.000</strong>
+                        </div>
+                        <hr class="my-2">
+                        <span class="text-muted small">Total Harga:</span>
 
                         <h2 class="fw-bold mb-0"
                             id="tampilanTotalHarga"
@@ -553,17 +561,36 @@
         const selectPita = document.getElementById('warna_pita');
         const hargaPita = ambilHarga('warna_pita');
 
-        // 7. TOTAL HARGA
+        // 7. HITUNG BIAYA BAHAN DAN JASA PERAKITAN
         // Harga produk dasar tidak ditambahkan.
-        const totalHarga =
+        const totalBahan =
             hargaBunga +
             hargaUang +
             hargaBoneka +
             hargaSnack +
             hargaWarna +
             hargaPita;
+        const jumlahJenisTambahan = [
+            selectBunga.value !== 'Tanpa Bunga',
+            nominalUang > 0 && jumlahLembar > 0,
+            selectBoneka.value !== 'Tanpa Boneka',
+            selectSnack.value !== 'Tanpa Snack',
+            selectPita.value !== 'Senada dengan Buket'
+        ].filter(Boolean).length;
+
+        let hargaJasa = 10000;
+
+        if (jumlahJenisTambahan >= 4) {
+            hargaJasa = 25000;
+        } else if (jumlahJenisTambahan >= 2) {
+            hargaJasa = 15000;
+        }
+
+        const totalHarga = totalBahan + hargaJasa;
 
         // 8. TAMPILKAN TOTAL
+        document.getElementById('tampilanTotalBahan').innerText = formatRupiah(totalBahan);
+        document.getElementById('tampilanJasaPerakitan').innerText = formatRupiah(hargaJasa);
         document.getElementById('tampilanTotalHarga').innerText =
             formatRupiah(totalHarga);
 

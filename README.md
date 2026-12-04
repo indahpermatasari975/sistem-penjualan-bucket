@@ -58,7 +58,7 @@ Ini progress saya per minggu. Yang udah ada tanda ✅ berarti selesai:
 - [x] **Minggu 7 — 17 Nov 2026:** Pilih Jadwal Pengiriman ✅
 - [x] **Minggu 8 — 24 Nov 2026:** Kelola Pesanan & Update Status ✅
 - [x] **Minggu 9 — 1 Des 2026:** Sistem Ulasan & Rating ✅
-- [ ] **Minggu 10 — 8 Des 2026:** Testing & Optimasi
+- [x] **Minggu 10 — 8 Des 2026:** Testing & Optimasi ✅
 - [ ] **Minggu 11 — 15 Des 2026:** Upload ke Hosting
 
 ---

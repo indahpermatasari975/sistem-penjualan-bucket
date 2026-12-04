@@ -23,7 +23,7 @@ class CustomOptionController extends Controller
             $query->where('category', $request->input('category'));
         }
 
-        $customOptions = $query->get();
+        $customOptions = $query->paginate(10)->withQueryString();
 
         return view('admin.custom_options.index', compact('customOptions', 'categories'));
     }

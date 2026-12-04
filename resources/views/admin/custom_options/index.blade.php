@@ -30,7 +30,7 @@
                 <a href="{{ route('custom-options.index') }}" class="btn btn-outline-secondary">Reset</a>
             @endif
         </div>
-        <span class="text-muted small ms-md-auto">Menampilkan {{ $customOptions->count() }} opsi</span>
+        <span class="text-muted small ms-md-auto">Menampilkan {{ $customOptions->firstItem() ?? 0 }}–{{ $customOptions->lastItem() ?? 0 }} dari {{ $customOptions->total() }} opsi</span>
     </div>
 </form>
 
@@ -60,5 +60,12 @@
             </table>
         </div>
     </div>
+
 </div>
+
+@if($customOptions->hasPages())
+    <div class="mt-3">
+        {{ $customOptions->links('pagination::bootstrap-5') }}
+    </div>
+@endif
 @endsection
