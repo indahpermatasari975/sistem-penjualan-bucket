@@ -543,8 +543,8 @@
 
 </div>
 
-<!-- Panggil Library Snap JS Midtrans Sandbox -->
-<script src="https://app.sandbox.midtrans.com/snap/snap.js"
+<!-- Panggil Library Snap JS Midtrans -->
+<script src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
         data-client-key="{{ config('midtrans.client_key') }}">
 </script>
 

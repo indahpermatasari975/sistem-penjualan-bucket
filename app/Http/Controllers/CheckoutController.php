@@ -269,15 +269,29 @@ class CheckoutController extends Controller
 
         if ($request->metode_pembayaran != 'COD') {
 
-            \Midtrans\Config::$serverKey = config('midtrans.server_key');
-            \Midtrans\Config::$isProduction = config('midtrans.is_production');
-            \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
-            \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
+            $serverKey = trim((string) config('midtrans.server_key'), " \t\n\r\0\x0B\"'");
+            $isProduction = filter_var(config('midtrans.is_production', false), FILTER_VALIDATE_BOOLEAN);
 
-            // PERBAIKAN: Blok Config::$curlOptions DIHAPUS.
-            // Library Midtrans akan menggunakan pengaturan cURL default yang aman.
+            // Pastikan mode Sandbox/Production selalu sesuai awalan key agar tidak ditolak 401 Unauthorized
+            if (str_starts_with($serverKey, 'SB-')) {
+                $isProduction = false;
+            } elseif (str_starts_with($serverKey, 'Mid-server-')) {
+                $isProduction = true;
+            }
+
+            \Midtrans\Config::$serverKey = $serverKey;
+            \Midtrans\Config::$isProduction = $isProduction;
+            \Midtrans\Config::$isSanitized = filter_var(config('midtrans.is_sanitized', true), FILTER_VALIDATE_BOOLEAN);
+            \Midtrans\Config::$is3ds = filter_var(config('midtrans.is_3ds', true), FILTER_VALIDATE_BOOLEAN);
+
+            // Reset curlOptions ke default agar header Authorization Basic bawaan library Midtrans tidak tertimpa
+            \Midtrans\Config::$curlOptions = [];
 
             try {
+
+                if (empty($serverKey) || str_contains($serverKey, 'XXXXX')) {
+                    throw new \Exception('MIDTRANS_SERVER_KEY belum diatur di Environment Variables server deploy.');
+                }
 
                 $snapToken = \Midtrans\Snap::getSnapToken([
                     'transaction_details' => [

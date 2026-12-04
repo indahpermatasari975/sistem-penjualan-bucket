@@ -13,17 +13,20 @@ class MidtransWebhookController extends Controller
     public function handle(Request $request)
     {
         // 1. Konfigurasi Midtrans
-        Config::$serverKey = config('midtrans.server_key');
-        Config::$isProduction = config('midtrans.is_production');
-        Config::$isSanitized = config('midtrans.is_sanitized', true);
-        Config::$is3ds = config('midtrans.is_3ds', true);
+        $serverKey = trim((string) config('midtrans.server_key'), " \t\n\r\0\x0B\"'");
+        $isProduction = filter_var(config('midtrans.is_production', false), FILTER_VALIDATE_BOOLEAN);
 
-        // Opsi cURL untuk Windows/Laragon (menghindari error SSL)
-        Config::$curlOptions = [
-            CURLOPT_HTTPHEADER => [],
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => 0,
-        ];
+        if (str_starts_with($serverKey, 'SB-')) {
+            $isProduction = false;
+        } elseif (str_starts_with($serverKey, 'Mid-server-')) {
+            $isProduction = true;
+        }
+
+        Config::$serverKey = $serverKey;
+        Config::$isProduction = $isProduction;
+        Config::$isSanitized = filter_var(config('midtrans.is_sanitized', true), FILTER_VALIDATE_BOOLEAN);
+        Config::$is3ds = filter_var(config('midtrans.is_3ds', true), FILTER_VALIDATE_BOOLEAN);
+        Config::$curlOptions = [];
 
         try {
             // 2. Tangkap data notifikasi dari Midtrans
