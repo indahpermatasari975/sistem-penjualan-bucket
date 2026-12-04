@@ -158,7 +158,6 @@
                                         }
                                         continue;
                                     }
-
                                     // Deteksi baris spesifikasi berformat "Label: Nilai" (misal Ukuran:, Cocok untuk:)
                                     if ($mode !== 'catatan' && strpos($line, ':') !== false) {
                                         $pos = strpos($line, ':');
@@ -169,7 +168,6 @@
                                             continue;
                                         }
                                     }
-
                                     if ($mode === 'isi') {
                                         $isi[] = $line;
                                     } elseif ($mode === 'catatan') {
