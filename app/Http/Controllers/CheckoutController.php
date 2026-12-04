@@ -274,11 +274,8 @@ class CheckoutController extends Controller
             \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
             \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
 
-            // PERBAIKAN: Menghapus CURLOPT_HTTPHEADER => [] yang menyebabkan error 401 Unauthorized
-            \Midtrans\Config::$curlOptions = [
-                CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_SSL_VERIFYHOST => 0,
-            ];
+            // PERBAIKAN: Blok Config::$curlOptions DIHAPUS.
+            // Library Midtrans akan menggunakan pengaturan cURL default yang aman.
 
             try {
 
