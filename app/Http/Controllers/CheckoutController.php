@@ -270,6 +270,16 @@ class CheckoutController extends Controller
         if ($request->metode_pembayaran != 'COD') {
 
             $serverKey = trim((string) config('midtrans.server_key'), " \t\n\r\0\x0B\"'");
+
+            // Cadangan membaca langsung dari environment server jika config sempat ter-cache saat build
+            if (empty($serverKey) || str_contains($serverKey, 'XXXXX')) {
+                $envKey = getenv('MIDTRANS_SERVER_KEY') ?: ($_ENV['MIDTRANS_SERVER_KEY'] ?? ($_SERVER['MIDTRANS_SERVER_KEY'] ?? ''));
+                $envKey = trim((string) $envKey, " \t\n\r\0\x0B\"'");
+                if (!empty($envKey)) {
+                    $serverKey = $envKey;
+                }
+            }
+
             $isProduction = filter_var(config('midtrans.is_production', false), FILTER_VALIDATE_BOOLEAN);
 
             // Pastikan mode Sandbox/Production selalu sesuai awalan key agar tidak ditolak 401 Unauthorized
@@ -293,6 +303,10 @@ class CheckoutController extends Controller
                     throw new \Exception('MIDTRANS_SERVER_KEY belum diatur di Environment Variables server deploy.');
                 }
 
+                if (str_starts_with($serverKey, 'SB-Mid-client-') || str_starts_with($serverKey, 'Mid-client-')) {
+                    throw new \Exception('Nilai MIDTRANS_SERVER_KEY tertukar dengan Client Key. Gunakan Server Key (awalan SB-Mid-server-...).');
+                }
+
                 $snapToken = \Midtrans\Snap::getSnapToken([
                     'transaction_details' => [
                         'order_id' => $order->invoice_number,
@@ -312,12 +326,18 @@ class CheckoutController extends Controller
 
             } catch (\Exception $e) {
 
-                Log::error('Midtrans Snap Error: ' . $e->getMessage());
+                $maskedKey = strlen($serverKey) > 16
+                    ? substr($serverKey, 0, 14) . '***' . substr($serverKey, -4)
+                    : $serverKey;
+                $modeLabel = $isProduction ? 'Production' : 'Sandbox';
+                $detailInfo = " [Key: {$maskedKey}, len:" . strlen($serverKey) . ", Mode: {$modeLabel}]";
+
+                Log::error('Midtrans Snap Error: ' . $e->getMessage() . $detailInfo);
 
                 if ($request->ajax()) {
                     return response()->json([
                         'status' => 'error',
-                        'message' => 'Gagal ke Midtrans: ' . $e->getMessage()
+                        'message' => 'Gagal ke Midtrans: ' . $e->getMessage() . $detailInfo
                     ], 500);
                 }
             }
