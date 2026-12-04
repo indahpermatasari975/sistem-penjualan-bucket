@@ -1,9 +1,9 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Artisan; // <-- Tambahan untuk perbaikan
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
@@ -20,6 +20,18 @@ use App\Http\Controllers\ReviewController;
 
 use App\Models\Product;
 use App\Models\Category;
+
+// ==========================================
+// RUTE SEMENTARA: MEMBUAT SYMLINK STORAGE
+// ==========================================
+Route::get('/fix-storage-link', function () {
+    try {
+        Artisan::call('storage:link');
+        return 'Symlink berhasil dibuat ulang! Silakan cek website Anda.';
+    } catch (\Exception $e) {
+        return 'Gagal membuat symlink: ' . $e->getMessage();
+    }
+});
 
 
 // ==========================================
