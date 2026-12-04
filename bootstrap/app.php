@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
     // mendaftarkan alias middleware di sini
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // TAMBAHKAN BARIS INI: Agar Laravel mempercayai Proxy dari EthioDeploy
         // Ini wajib agar URL aset dan request API menggunakan HTTPS
         $middleware->trustProxies(at: '*');
 

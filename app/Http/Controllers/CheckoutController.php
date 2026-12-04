@@ -274,12 +274,43 @@ class CheckoutController extends Controller
             \Midtrans\Config::$isSanitized = config('midtrans.is_sanitized');
             \Midtrans\Config::$is3ds = config('midtrans.is_3ds');
 
-            // PERBAIKAN: Jangan kosongkan CURLOPT_HTTPHEADER agar kunci API tidak terhapus
-            // Kita hanya mempertahankan opsi SSL sesuai permintaan Anda
+            // PERBAIKAN: Menghapus CURLOPT_HTTPHEADER => [] yang menyebabkan error 401 Unauthorized
             \Midtrans\Config::$curlOptions = [
                 CURLOPT_SSL_VERIFYPEER => false,
                 CURLOPT_SSL_VERIFYHOST => 0,
             ];
+
+            try {
+
+                $snapToken = \Midtrans\Snap::getSnapToken([
+                    'transaction_details' => [
+                        'order_id' => $order->invoice_number,
+                        'gross_amount' => (int) $order->total_price,
+                    ],
+
+                    'customer_details' => [
+                        'first_name' => $order->recipient_name,
+                        'phone' => $order->phone,
+                        'address' => $order->address,
+                    ],
+                ]);
+
+                $order->update([
+                    'snap_token' => $snapToken
+                ]);
+
+            } catch (\Exception $e) {
+
+                Log::error('Midtrans Snap Error: ' . $e->getMessage());
+
+                if ($request->ajax()) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Gagal ke Midtrans: ' . $e->getMessage()
+                    ], 500);
+                }
+            }
+        }
 
         // Menghapus keranjang yang sudah dibeli
         if (!empty($cartIdsToDelete)) {
