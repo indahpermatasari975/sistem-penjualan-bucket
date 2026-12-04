@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\URL; // <-- Tambahkan baris ini
 use App\Models\Order;
 
 class AppServiceProvider extends ServiceProvider
@@ -16,7 +17,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Menghitung jumlah pesanan aktif (belum selesai/batal) untuk notifikasi navbar
+        // 1. TAMBAHKAN KODE INI UNTUK MEMAKSA HTTPS DI PRODUKSI
+        if (config('app.env') === 'production') {
+            URL::forceScheme('https');
+        }
+
+        // 2. Kode bawaan Anda untuk notifikasi pesanan
         View::composer('*', function ($view) {
             if (Auth::check()) {
                 // Hitung pesanan yang statusnya BUKAN 'Selesai' dan BUKAN 'Dibatalkan'
